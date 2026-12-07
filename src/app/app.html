@@ -1,0 +1,990 @@
+@if (showSplash()) {
+  <app-singularity-splash (enterTerminal)="enterFromSplash()" />
+} @else {
+  <div class="min-h-screen bg-[#050507] text-[#E6ECF5] flex flex-col">
+    <!-- Top Bar Contract: 3 clean zones separated by gap-8 -->
+    <header
+      class="sticky top-0 z-30 flex h-14 items-center justify-between gap-8 border-b border-[#1F242D] bg-[#050507]/92 px-6 backdrop-blur-md"
+    >
+      <!-- Zone 1: Single-line Brand Wordmark -->
+      <button
+        type="button"
+        (click)="setView('overview')"
+        class="font-display text-base font-medium tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer"
+      >
+        Axon<span class="text-[#FF8A00]">.</span>Terminal
+      </button>
+
+      <!-- Zone 2: 5 Clean Single-Line Navigation Links -->
+      <nav
+        class="hidden md:flex items-center gap-7 text-xs font-normal tracking-wide text-[#8A94A6]"
+        aria-label="Primary Navigation"
+      >
+        <button
+          type="button"
+          (click)="setView('overview')"
+          class="relative py-4 transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+          [class.text-white]="activeView() === 'overview'"
+        >
+          Overview
+          @if (activeView() === 'overview') {
+            <span
+              class="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF3B30] via-[#FF8A00] to-[#FFD60A]"
+            ></span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="setView('markets')"
+          class="relative py-4 transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+          [class.text-white]="activeView() === 'markets'"
+        >
+          Markets
+          @if (activeView() === 'markets') {
+            <span
+              class="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF3B30] via-[#FF8A00] to-[#FFD60A]"
+            ></span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="setView('orderflow')"
+          class="relative py-4 transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+          [class.text-white]="activeView() === 'orderflow'"
+        >
+          Order Flow
+          @if (activeView() === 'orderflow') {
+            <span
+              class="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF3B30] via-[#FF8A00] to-[#FFD60A]"
+            ></span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="setView('portfolio')"
+          class="relative py-4 transition-colors hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+          [class.text-white]="activeView() === 'portfolio'"
+        >
+          Portfolio
+          @if (activeView() === 'portfolio') {
+            <span
+              class="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-[#FF3B30] via-[#FF8A00] to-[#FFD60A]"
+            ></span>
+          }
+        </button>
+
+        <button
+          type="button"
+          (click)="reopenSplash()"
+          class="relative py-4 text-[#8A94A6] transition-colors hover:text-[#FFD60A] whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Singularity
+        </button>
+      </nav>
+
+      <!-- Zone 3: 1 Primary Action -->
+      <div class="flex items-center shrink-0">
+        <button
+          type="button"
+          (click)="openOrderTicket()"
+          class="inline-flex items-center gap-2 rounded-lg border border-[#FF8A00]/60 bg-[#FF8A00]/12 px-4 py-2 text-xs font-medium tracking-wide text-[#FFD60A] transition-all duration-150 hover:border-[#FFD60A] hover:bg-[#FF8A00]/20 hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <mat-icon class="!h-4 !w-4 !text-[15px]">bolt</mat-icon>
+          <span>Place Order</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Compact Nav Strip -->
+    <nav
+      class="flex md:hidden items-center gap-5 overflow-x-auto border-b border-[#1F242D] bg-[#080A10] px-4 py-2.5 text-xs text-[#8A94A6]"
+      aria-label="Mobile Navigation"
+    >
+      <button
+        type="button"
+        (click)="setView('overview')"
+        class="whitespace-nowrap shrink-0"
+        [class.text-white]="activeView() === 'overview'"
+      >
+        Overview
+      </button>
+      <button
+        type="button"
+        (click)="setView('markets')"
+        class="whitespace-nowrap shrink-0"
+        [class.text-white]="activeView() === 'markets'"
+      >
+        Markets
+      </button>
+      <button
+        type="button"
+        (click)="setView('orderflow')"
+        class="whitespace-nowrap shrink-0"
+        [class.text-white]="activeView() === 'orderflow'"
+      >
+        Order Flow
+      </button>
+      <button
+        type="button"
+        (click)="setView('portfolio')"
+        class="whitespace-nowrap shrink-0"
+        [class.text-white]="activeView() === 'portfolio'"
+      >
+        Portfolio
+      </button>
+      <button
+        type="button"
+        (click)="reopenSplash()"
+        class="whitespace-nowrap shrink-0 text-[#FFD60A]"
+      >
+        Singularity
+      </button>
+    </nav>
+
+    <!-- Main Data-Dense Workspace Container -->
+    <main class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
+      <!-- Top Portfolio KPI Hairline Strip -->
+      <section
+        class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#1F242D] border border-[#1F242D] rounded-xl overflow-hidden"
+        aria-label="Account Summary Metrics"
+      >
+        <div class="bg-[#0B0E14] px-5 py-4">
+          <div class="text-[10px] uppercase tracking-widest text-[#6B7588]">Net Equity</div>
+          <div class="mt-1.5 font-mono-tabular text-xl sm:text-2xl font-light text-white">
+            \${{ market.portfolioSummary().totalEquity | number: '1.2-2' }}
+          </div>
+          <div class="mt-1 flex items-center gap-2 text-[11px] font-mono-tabular text-[#7C879B]">
+            <span>Invested \${{ market.portfolioSummary().invested | number: '1.0-0' }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>{{ market.portfolioSummary().grossExposurePct | number: '1.1-1' }}% deployed</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0B0E14] px-5 py-4">
+          <div class="text-[10px] uppercase tracking-widest text-[#6B7588]">Unrealized P&amp;L</div>
+          <div
+            class="mt-1.5 font-mono-tabular text-xl sm:text-2xl font-light"
+            [class]="
+              market.portfolioSummary().totalUnrealized >= 0
+                ? 'text-[#00E676]'
+                : 'text-[#FF453A]'
+            "
+          >
+            {{ market.portfolioSummary().totalUnrealized >= 0 ? '+' : '' }}\${{
+              market.portfolioSummary().totalUnrealized | number: '1.2-2'
+            }}
+          </div>
+          <div class="mt-1 flex items-center gap-2 text-[11px] font-mono-tabular text-[#7C879B]">
+            <span
+              [class]="
+                market.portfolioSummary().totalReturnPct >= 0
+                  ? 'text-[#00E676]'
+                  : 'text-[#FF453A]'
+              "
+            >
+              {{ market.portfolioSummary().totalReturnPct >= 0 ? '+' : '' }}{{
+                market.portfolioSummary().totalReturnPct | number: '1.2-2'
+              }}%
+            </span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Open positions {{ market.enrichedPositions().length }}</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0B0E14] px-5 py-4">
+          <div class="text-[10px] uppercase tracking-widest text-[#6B7588]">Buying Power</div>
+          <div class="mt-1.5 font-mono-tabular text-xl sm:text-2xl font-light text-[#38BDF8]">
+            \${{ market.portfolioSummary().cash | number: '1.2-2' }}
+          </div>
+          <div class="mt-1 flex items-center gap-2 text-[11px] font-mono-tabular text-[#7C879B]">
+            <span>Settled USD Cash</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Margin 1.0x</span>
+          </div>
+        </div>
+
+        <div class="bg-[#0B0E14] px-5 py-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-widest text-[#6B7588]">Risk &amp; Feed</span>
+            <button
+              type="button"
+              (click)="market.toggleStream()"
+              class="inline-flex items-center gap-1.5 text-[10px] font-mono-tabular uppercase tracking-widest transition-colors cursor-pointer"
+              [class]="market.streamLive() ? 'text-[#00E676]' : 'text-[#FF8A00]'"
+            >
+              <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">
+                {{ market.streamLive() ? 'pause_circle' : 'play_circle' }}
+              </mat-icon>
+              <span>{{ market.streamLive() ? 'Live' : 'Paused' }}</span>
+            </button>
+          </div>
+          <div class="mt-1.5 font-mono-tabular text-xl sm:text-2xl font-light text-white">
+            Sharpe {{ market.portfolioSummary().sharpeRatio | number: '1.2-2' }}
+          </div>
+          <div class="mt-1 flex items-center gap-2 text-[11px] font-mono-tabular text-[#7C879B]">
+            <span>95% VaR \${{ market.portfolioSummary().var95 | number: '1.0-0' }}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>1D Horizon</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: OVERVIEW -->
+      @if (activeView() === 'overview') {
+        <!-- Primary Analytical Viewport + Live Order Book -->
+        <section
+          class="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#1F242D] border border-[#1F242D] rounded-xl overflow-hidden"
+        >
+          <!-- Glowing Interactive Canvas Chart (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col bg-[#0B0E14]">
+            <!-- Chart Header Toolbar -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F242D] px-5 py-4"
+            >
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <div class="flex items-baseline gap-2.5">
+                  <h1 class="font-display text-xl font-medium tracking-tight text-white">
+                    {{ market.activeInstrument().symbol }}
+                  </h1>
+                  <span class="text-xs text-[#7C879B]">{{ market.activeInstrument().name }}</span>
+                </div>
+
+                <div class="flex items-baseline gap-2.5 font-mono-tabular">
+                  <span class="text-xl font-normal text-white">
+                    \${{ market.activeInstrument().price | number: '1.2-2' }}
+                  </span>
+                  <span
+                    class="text-xs"
+                    [class]="
+                      market.activeChange().pct >= 0 ? 'text-[#00E676]' : 'text-[#FF453A]'
+                    "
+                  >
+                    {{ market.activeChange().delta >= 0 ? '+' : '' }}{{
+                      market.activeChange().delta | number: '1.2-2'
+                    }}
+                    ({{ market.activeChange().pct >= 0 ? '+' : '' }}{{
+                      market.activeChange().pct | number: '1.2-2'
+                    }}%)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Timeframe & Visualization Mode Controls -->
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center rounded-lg border border-[#1F242D] bg-[#050507] p-0.5">
+                  @for (tf of timeframes; track tf) {
+                    <button
+                      type="button"
+                      (click)="market.setTimeframe(tf)"
+                      class="rounded-md px-2.5 py-1 font-mono-tabular text-[11px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      [class]="
+                        market.timeframe() === tf
+                          ? 'bg-[#161C28] text-[#FFD60A]'
+                          : 'text-[#768094] hover:text-white'
+                      "
+                    >
+                      {{ tf }}
+                    </button>
+                  }
+                </div>
+
+                <div class="flex items-center rounded-lg border border-[#1F242D] bg-[#050507] p-0.5">
+                  <button
+                    type="button"
+                    (click)="chartMode.set('spline')"
+                    class="rounded-md px-2.5 py-1 text-[11px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    [class]="
+                      chartMode() === 'spline'
+                        ? 'bg-[#161C28] text-white'
+                        : 'text-[#768094] hover:text-white'
+                    "
+                  >
+                    Spline
+                  </button>
+                  <button
+                    type="button"
+                    (click)="chartMode.set('candles')"
+                    class="rounded-md px-2.5 py-1 text-[11px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    [class]="
+                      chartMode() === 'candles'
+                        ? 'bg-[#161C28] text-white'
+                        : 'text-[#768094] hover:text-white'
+                    "
+                  >
+                    Candles
+                  </button>
+                  <button
+                    type="button"
+                    (click)="chartMode.set('volatility')"
+                    class="rounded-md px-2.5 py-1 text-[11px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    [class]="
+                      chartMode() === 'volatility'
+                        ? 'bg-[#161C28] text-[#38BDF8]'
+                        : 'text-[#768094] hover:text-white'
+                    "
+                  >
+                    Volatility
+                  </button>
+                </div>
+
+                @if (chartMode() === 'spline') {
+                  <button
+                    type="button"
+                    (click)="showBenchmark.set(!showBenchmark())"
+                    class="rounded-lg border px-2.5 py-1 text-[11px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    [class]="
+                      showBenchmark()
+                        ? 'border-[#38BDF8]/50 bg-[#38BDF8]/10 text-[#38BDF8]'
+                        : 'border-[#1F242D] bg-[#050507] text-[#768094] hover:text-white'
+                    "
+                  >
+                    Benchmark
+                  </button>
+                }
+              </div>
+            </div>
+
+            <!-- Canvas Glow Chart -->
+            <div class="flex-1 min-h-[340px]">
+              <app-glow-chart
+                [points]="market.activeSeries()"
+                [mode]="chartMode()"
+                [showBenchmark]="showBenchmark()"
+                [symbol]="market.activeInstrument().symbol"
+              />
+            </div>
+
+            <!-- Unboxed Instrument Metadata Footer -->
+            <div
+              class="flex flex-wrap items-center justify-between gap-4 border-t border-[#1F242D] px-5 py-2.5 text-[11px] font-mono-tabular text-[#7C879B]"
+            >
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span>{{ market.activeInstrument().sector }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>24h High \${{ market.activeInstrument().high24h | number: '1.2-2' }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>24h Low \${{ market.activeInstrument().low24h | number: '1.2-2' }}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>Vol {{ formatCompactVolume(market.activeInstrument().volume24h) }}</span>
+              </div>
+              <button
+                type="button"
+                (click)="openOrderTicket(market.activeInstrument().symbol)"
+                class="inline-flex items-center gap-1 text-[#FF8A00] hover:text-[#FFD60A] transition-colors cursor-pointer"
+              >
+                <span>Trade {{ market.activeInstrument().symbol }}</span>
+                <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Order Book Depth (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col bg-[#0B0E14]">
+            <div class="flex items-center justify-between border-b border-[#1F242D] px-4 py-3.5">
+              <div>
+                <h2 class="text-xs font-medium uppercase tracking-widest text-white">
+                  Order Book Depth
+                </h2>
+                <p class="mt-0.5 text-[11px] text-[#6B7588]">
+                  {{ market.activeInstrument().symbol }} &middot; Click level for limit order
+                </p>
+              </div>
+              <span class="font-mono-tabular text-[11px] text-[#38BDF8]">L2</span>
+            </div>
+
+            <div class="flex-1">
+              <app-order-book
+                [asks]="market.orderBook().asks"
+                [bids]="market.orderBook().bids"
+                [markPrice]="market.activeInstrument().price"
+                [spread]="market.orderBook().spread"
+                [spreadBps]="market.orderBook().spreadBps"
+                [bidRatio]="market.orderBook().bidRatio"
+                [askRatio]="market.orderBook().askRatio"
+                (priceSelected)="openOrderTicket(market.activeInstrument().symbol, $event)"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- Secondary Analytical Row: Watchlist, Live Execution Tape, Orbital Exposure -->
+        <section
+          class="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#1F242D] border border-[#1F242D] rounded-xl overflow-hidden"
+        >
+          <!-- Core Watchlist (5 cols) -->
+          <div class="lg:col-span-5 flex flex-col bg-[#0B0E14]">
+            <div class="flex items-center justify-between border-b border-[#1F242D] px-5 py-3.5">
+              <h2 class="text-xs font-medium uppercase tracking-widest text-white">
+                Market Watchlist
+              </h2>
+              <button
+                type="button"
+                (click)="setView('markets')"
+                class="text-[11px] text-[#7C879B] hover:text-[#FFD60A] transition-colors cursor-pointer"
+              >
+                Full Screener
+              </button>
+            </div>
+
+            <div class="divide-y divide-[#1F242D]/60">
+              @for (inst of market.instruments().slice(0, 7); track inst.symbol) {
+                <button
+                  type="button"
+                  (click)="selectInstrument(inst.symbol)"
+                  class="flex w-full items-center justify-between gap-3 px-5 py-2.5 text-left transition-colors hover:bg-[#111622] cursor-pointer"
+                  [class.bg-[#131926]]="market.selectedSymbol() === inst.symbol"
+                >
+                  <div class="min-w-[110px]">
+                    <div class="flex items-center gap-2">
+                      <span
+                        class="font-mono-tabular text-xs font-medium"
+                        [class]="
+                          market.selectedSymbol() === inst.symbol ? 'text-[#FFD60A]' : 'text-white'
+                        "
+                      >
+                        {{ inst.symbol }}
+                      </span>
+                      <span class="text-[10px] text-[#636D7E]">{{ inst.sector }}</span>
+                    </div>
+                    <div class="truncate text-[11px] text-[#768094] max-w-[150px]">
+                      {{ inst.name }}
+                    </div>
+                  </div>
+
+                  <div class="hidden sm:block shrink-0">
+                    <app-sparkline
+                      [values]="inst.sparkline"
+                      [positive]="changePct(inst) >= 0"
+                    />
+                  </div>
+
+                  <div class="text-right font-mono-tabular shrink-0">
+                    <div class="text-xs text-white">\${{ inst.price | number: '1.2-2' }}</div>
+                    <div
+                      class="text-[11px]"
+                      [class]="changePct(inst) >= 0 ? 'text-[#00E676]' : 'text-[#FF453A]'"
+                    >
+                      {{ changePct(inst) >= 0 ? '+' : '' }}{{ changePct(inst) | number: '1.2-2' }}%
+                    </div>
+                  </div>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Live Execution Tape (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col bg-[#0B0E14]">
+            <div class="flex items-center justify-between border-b border-[#1F242D] px-4 py-3.5">
+              <h2 class="text-xs font-medium uppercase tracking-widest text-white">
+                Execution Stream
+              </h2>
+              <div class="flex items-center gap-2 text-[10px] uppercase tracking-widest">
+                <button
+                  type="button"
+                  (click)="tapeFilter.set('ALL')"
+                  class="cursor-pointer transition-colors"
+                  [class]="tapeFilter() === 'ALL' ? 'text-[#FFD60A]' : 'text-[#6B7588] hover:text-white'"
+                >
+                  All
+                </button>
+                <span class="text-[#2A3140]">/</span>
+                <button
+                  type="button"
+                  (click)="tapeFilter.set('ACTIVE')"
+                  class="cursor-pointer transition-colors"
+                  [class]="tapeFilter() === 'ACTIVE' ? 'text-[#FFD60A]' : 'text-[#6B7588] hover:text-white'"
+                >
+                  {{ market.selectedSymbol() }}
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="grid grid-cols-12 border-b border-[#1F242D] px-4 py-2 text-[10px] uppercase tracking-widest text-[#636D7E]"
+            >
+              <span class="col-span-3">Time</span>
+              <span class="col-span-3">Symbol</span>
+              <span class="col-span-2">Side</span>
+              <span class="col-span-4 text-right">Price</span>
+            </div>
+
+            <div class="max-h-[310px] overflow-y-auto divide-y divide-[#1F242D]/45 font-mono-tabular text-[11px]">
+              @for (fill of filteredTape().slice(0, 12); track fill.id) {
+                <div
+                  class="grid grid-cols-12 items-center px-4 py-2 transition-colors hover:bg-[#111622]"
+                  [class.bg-[#FF8A00]/8]="fill.isUserOrder"
+                >
+                  <span class="col-span-3 text-[#6E788C]">{{ fill.time.slice(0, 8) }}</span>
+                  <span class="col-span-3 text-[#E6ECF5]">{{ fill.symbol }}</span>
+                  <span
+                    class="col-span-2"
+                    [class]="fill.side === 'BUY' ? 'text-[#00E676]' : 'text-[#FF453A]'"
+                  >
+                    {{ fill.side }}
+                  </span>
+                  <span class="col-span-4 text-right text-[#D8E0EC]">
+                    {{ fill.price | number: '1.2-2' }}
+                  </span>
+                </div>
+              } @empty {
+                <div class="px-4 py-8 text-center text-xs text-[#6B7588]">
+                  No executions matching filter yet.
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Orbital Allocation Flux (3 cols) -->
+          <div class="lg:col-span-3 flex flex-col bg-[#0B0E14] p-4">
+            <div class="mb-2 flex items-center justify-between">
+              <h2 class="text-xs font-medium uppercase tracking-widest text-white">
+                Sector Exposure
+              </h2>
+              <span class="text-[10px] uppercase tracking-widest text-[#6B7588]">Weight</span>
+            </div>
+            <div class="flex-1">
+              <app-flux-radar [allocations]="market.portfolioSummary().sectorAllocations" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- VIEW 2: MARKETS SCREENER -->
+      @if (activeView() === 'markets') {
+        <section class="border border-[#1F242D] rounded-xl bg-[#0B0E14] overflow-hidden">
+          <div
+            class="flex flex-wrap items-center justify-between gap-4 border-b border-[#1F242D] px-5 py-4"
+          >
+            <div>
+              <h1 class="font-display text-lg font-medium text-white">Global Market Screener</h1>
+              <p class="mt-0.5 text-xs text-[#768094]">
+                Real-time multi-asset pricing, 24h momentum, and realized volatility
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="relative">
+                <mat-icon
+                  class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 !h-4 !w-4 !text-[16px] text-[#636D7E]"
+                >
+                  search
+                </mat-icon>
+                <input
+                  type="text"
+                  [formControl]="searchControl"
+                  placeholder="Filter symbol or asset..."
+                  aria-label="Filter instruments"
+                  class="w-56 rounded-lg border border-[#1F242D] bg-[#050507] py-1.5 pl-9 pr-3 text-xs text-white placeholder-[#5E6778] outline-none transition-colors focus:border-[#FF8A00]"
+                />
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#1F242D] bg-[#050507] p-0.5">
+                @for (sec of sectors; track sec) {
+                  <button
+                    type="button"
+                    (click)="sectorFilter.set(sec)"
+                    class="rounded-md px-3 py-1 text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    [class]="
+                      sectorFilter() === sec
+                        ? 'bg-[#161C28] text-white'
+                        : 'text-[#768094] hover:text-white'
+                    "
+                  >
+                    {{ sec }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr
+                  class="border-b border-[#1F242D] text-[10px] uppercase tracking-widest text-[#636D7E]"
+                >
+                  <th class="px-5 py-3 font-normal">
+                    <button
+                      type="button"
+                      (click)="toggleSort('symbol')"
+                      class="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                    >
+                      <span>Instrument</span>
+                      <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">unfold_more</mat-icon>
+                    </button>
+                  </th>
+                  <th class="px-4 py-3 font-normal">Sector</th>
+                  <th class="px-4 py-3 font-normal text-right">
+                    <button
+                      type="button"
+                      (click)="toggleSort('price')"
+                      class="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                    >
+                      <span>Last Price</span>
+                      <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">unfold_more</mat-icon>
+                    </button>
+                  </th>
+                  <th class="px-4 py-3 font-normal text-right">
+                    <button
+                      type="button"
+                      (click)="toggleSort('change')"
+                      class="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                    >
+                      <span>24h Change</span>
+                      <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">unfold_more</mat-icon>
+                    </button>
+                  </th>
+                  <th class="px-4 py-3 font-normal text-right">
+                    <button
+                      type="button"
+                      (click)="toggleSort('volume')"
+                      class="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                    >
+                      <span>24h Volume</span>
+                      <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">unfold_more</mat-icon>
+                    </button>
+                  </th>
+                  <th class="px-4 py-3 font-normal text-right">
+                    <button
+                      type="button"
+                      (click)="toggleSort('volatility')"
+                      class="inline-flex items-center gap-1 hover:text-white cursor-pointer"
+                    >
+                      <span>Realized Vol</span>
+                      <mat-icon class="!h-3.5 !w-3.5 !text-[14px]">unfold_more</mat-icon>
+                    </button>
+                  </th>
+                  <th class="px-4 py-3 font-normal text-center">Trend</th>
+                  <th class="px-5 py-3 font-normal text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#1F242D]/60 text-xs">
+                @for (inst of filteredInstruments(); track inst.symbol) {
+                  <tr class="transition-colors hover:bg-[#111622]">
+                    <td class="px-5 py-3">
+                      <div class="font-mono-tabular font-medium text-white">{{ inst.symbol }}</div>
+                      <div class="text-[11px] text-[#768094]">{{ inst.name }}</div>
+                    </td>
+                    <td class="px-4 py-3 text-[#8A94A6]">{{ inst.sector }}</td>
+                    <td class="px-4 py-3 text-right font-mono-tabular text-white">
+                      \${{ inst.price | number: '1.2-2' }}
+                    </td>
+                    <td
+                      class="px-4 py-3 text-right font-mono-tabular"
+                      [class]="changePct(inst) >= 0 ? 'text-[#00E676]' : 'text-[#FF453A]'"
+                    >
+                      {{ changePct(inst) >= 0 ? '+' : '' }}{{ changePct(inst) | number: '1.2-2' }}%
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono-tabular text-[#B6C0D0]">
+                      {{ formatCompactVolume(inst.volume24h) }}
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono-tabular text-[#38BDF8]">
+                      {{ inst.volatility * 100 | number: '1.1-1' }}%
+                    </td>
+                    <td class="px-4 py-3">
+                      <div class="flex justify-center">
+                        <app-sparkline
+                          [values]="inst.sparkline"
+                          [positive]="changePct(inst) >= 0"
+                        />
+                      </div>
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                      <div class="inline-flex items-center gap-3">
+                        <button
+                          type="button"
+                          (click)="selectInstrument(inst.symbol, true)"
+                          class="text-[#8A94A6] hover:text-white transition-colors cursor-pointer"
+                        >
+                          Inspect
+                        </button>
+                        <button
+                          type="button"
+                          (click)="openOrderTicket(inst.symbol)"
+                          class="text-[#FF8A00] hover:text-[#FFD60A] transition-colors cursor-pointer"
+                        >
+                          Trade
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="8" class="px-5 py-10 text-center text-xs text-[#6B7588]">
+                      No instruments match your current filter.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <!-- VIEW 3: ORDER FLOW MICROSTRUCTURE -->
+      @if (activeView() === 'orderflow') {
+        <section
+          class="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#1F242D] border border-[#1F242D] rounded-xl overflow-hidden"
+        >
+          <!-- Order Book Depth (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col bg-[#0B0E14]">
+            <div class="flex items-center justify-between border-b border-[#1F242D] px-4 py-4">
+              <div>
+                <h1 class="font-display text-base font-medium text-white">
+                  {{ market.activeInstrument().symbol }} Depth Ladder
+                </h1>
+                <p class="text-[11px] text-[#768094]">Real-time L2 liquidity distribution</p>
+              </div>
+              <button
+                type="button"
+                (click)="openOrderTicket(market.activeInstrument().symbol)"
+                class="text-xs text-[#FF8A00] hover:text-[#FFD60A] cursor-pointer"
+              >
+                New Limit
+              </button>
+            </div>
+            <div class="flex-1">
+              <app-order-book
+                [asks]="market.orderBook().asks"
+                [bids]="market.orderBook().bids"
+                [markPrice]="market.activeInstrument().price"
+                [spread]="market.orderBook().spread"
+                [spreadBps]="market.orderBook().spreadBps"
+                [bidRatio]="market.orderBook().bidRatio"
+                [askRatio]="market.orderBook().askRatio"
+                (priceSelected)="openOrderTicket(market.activeInstrument().symbol, $event)"
+              />
+            </div>
+          </div>
+
+          <!-- Expanded Tape & Trade Stream (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col bg-[#0B0E14]">
+            <div
+              class="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F242D] px-5 py-4"
+            >
+              <div>
+                <h2 class="font-display text-base font-medium text-white">
+                  Time &amp; Sales Execution Ledger
+                </h2>
+                <p class="text-[11px] text-[#768094]">
+                  Multi-venue institutional fills &middot; Sub-millisecond timestamps
+                </p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#1F242D] bg-[#050507] p-0.5">
+                @for (mode of tapeFilters; track mode) {
+                  <button
+                    type="button"
+                    (click)="tapeFilter.set(mode)"
+                    class="rounded-md px-2.5 py-1 font-mono-tabular text-[11px] transition-colors cursor-pointer"
+                    [class]="
+                      tapeFilter() === mode
+                        ? 'bg-[#161C28] text-[#FFD60A]'
+                        : 'text-[#768094] hover:text-white'
+                    "
+                  >
+                    {{ mode === 'ACTIVE' ? market.selectedSymbol() : mode }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse font-mono-tabular text-xs">
+                <thead>
+                  <tr
+                    class="border-b border-[#1F242D] text-[10px] uppercase tracking-widest text-[#636D7E]"
+                  >
+                    <th class="px-5 py-2.5 font-normal">Timestamp</th>
+                    <th class="px-4 py-2.5 font-normal">Fill ID</th>
+                    <th class="px-4 py-2.5 font-normal">Symbol</th>
+                    <th class="px-4 py-2.5 font-normal">Side</th>
+                    <th class="px-4 py-2.5 font-normal text-right">Quantity</th>
+                    <th class="px-4 py-2.5 font-normal text-right">Price</th>
+                    <th class="px-4 py-2.5 font-normal text-right">Notional</th>
+                    <th class="px-5 py-2.5 font-normal text-right">Venue</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#1F242D]/55">
+                  @for (fill of filteredTape(); track fill.id) {
+                    <tr
+                      class="transition-colors hover:bg-[#111622]"
+                      [class.bg-[#FF8A00]/8]="fill.isUserOrder"
+                    >
+                      <td class="px-5 py-2.5 text-[#768094]">{{ fill.time }}</td>
+                      <td class="px-4 py-2.5 text-[#9AA5B8]">{{ fill.id }}</td>
+                      <td class="px-4 py-2.5 text-white">
+                        <button
+                          type="button"
+                          (click)="selectInstrument(fill.symbol)"
+                          class="hover:text-[#FFD60A] cursor-pointer"
+                        >
+                          {{ fill.symbol }}
+                        </button>
+                      </td>
+                      <td
+                        class="px-4 py-2.5"
+                        [class]="fill.side === 'BUY' ? 'text-[#00E676]' : 'text-[#FF453A]'"
+                      >
+                        {{ fill.side }}
+                      </td>
+                      <td class="px-4 py-2.5 text-right text-[#D8E0EC]">
+                        {{ fill.quantity | number: '1.0-3' }}
+                      </td>
+                      <td class="px-4 py-2.5 text-right text-white">
+                        \${{ fill.price | number: '1.2-2' }}
+                      </td>
+                      <td class="px-4 py-2.5 text-right text-[#9AA5B8]">
+                        \${{ fill.notional | number: '1.0-0' }}
+                      </td>
+                      <td class="px-5 py-2.5 text-right text-[#38BDF8]">{{ fill.venue }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- VIEW 4: PORTFOLIO & RISK -->
+      @if (activeView() === 'portfolio') {
+        <section
+          class="grid grid-cols-1 lg:grid-cols-12 gap-px bg-[#1F242D] border border-[#1F242D] rounded-xl overflow-hidden"
+        >
+          <!-- Active Holdings Ledger (8 cols) -->
+          <div class="lg:col-span-8 flex flex-col bg-[#0B0E14]">
+            <div class="flex items-center justify-between border-b border-[#1F242D] px-5 py-4">
+              <div>
+                <h1 class="font-display text-lg font-medium text-white">Open Positions</h1>
+                <p class="mt-0.5 text-xs text-[#768094]">
+                  Live mark-to-market equity valuation and unrealized return
+                </p>
+              </div>
+              <button
+                type="button"
+                (click)="openOrderTicket()"
+                class="inline-flex items-center gap-1.5 text-xs text-[#FF8A00] hover:text-[#FFD60A] cursor-pointer"
+              >
+                <mat-icon class="!h-4 !w-4 !text-[16px]">add</mat-icon>
+                <span>Add Position</span>
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr
+                    class="border-b border-[#1F242D] text-[10px] uppercase tracking-widest text-[#636D7E]"
+                  >
+                    <th class="px-5 py-3 font-normal">Asset</th>
+                    <th class="px-4 py-3 font-normal text-right">Qty</th>
+                    <th class="px-4 py-3 font-normal text-right">Avg Entry</th>
+                    <th class="px-4 py-3 font-normal text-right">Mark</th>
+                    <th class="px-4 py-3 font-normal text-right">Market Value</th>
+                    <th class="px-4 py-3 font-normal text-right">Unrealized P&amp;L</th>
+                    <th class="px-4 py-3 font-normal text-right">Weight</th>
+                    <th class="px-5 py-3 font-normal text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#1F242D]/60 font-mono-tabular">
+                  @for (pos of market.enrichedPositions(); track pos.symbol) {
+                    <tr class="transition-colors hover:bg-[#111622]">
+                      <td class="px-5 py-3">
+                        <div class="font-medium text-white">{{ pos.symbol }}</div>
+                        <div class="font-sans text-[11px] text-[#768094]">{{ pos.name }}</div>
+                      </td>
+                      <td class="px-4 py-3 text-right text-[#D8E0EC]">
+                        {{ pos.quantity | number: '1.0-4' }}
+                      </td>
+                      <td class="px-4 py-3 text-right text-[#8A94A6]">
+                        \${{ pos.avgEntry | number: '1.2-2' }}
+                      </td>
+                      <td class="px-4 py-3 text-right text-white">
+                        \${{ pos.markPrice | number: '1.2-2' }}
+                      </td>
+                      <td class="px-4 py-3 text-right text-white">
+                        \${{ pos.marketValue | number: '1.2-2' }}
+                      </td>
+                      <td
+                        class="px-4 py-3 text-right"
+                        [class]="pos.unrealizedPnl >= 0 ? 'text-[#00E676]' : 'text-[#FF453A]'"
+                      >
+                        <div>
+                          {{ pos.unrealizedPnl >= 0 ? '+' : '' }}\${{
+                            pos.unrealizedPnl | number: '1.2-2'
+                          }}
+                        </div>
+                        <div class="text-[10px]">
+                          {{ pos.unrealizedPnlPct >= 0 ? '+' : '' }}{{
+                            pos.unrealizedPnlPct | number: '1.2-2'
+                          }}%
+                        </div>
+                      </td>
+                      <td class="px-4 py-3 text-right text-[#B6C0D0]">
+                        {{ pos.weightPct | number: '1.1-1' }}%
+                      </td>
+                      <td class="px-5 py-3 text-right font-sans">
+                        <div class="inline-flex items-center gap-3">
+                          <button
+                            type="button"
+                            (click)="openOrderTicket(pos.symbol)"
+                            class="text-[#FF8A00] hover:text-[#FFD60A] cursor-pointer"
+                          >
+                            Trade
+                          </button>
+                          <button
+                            type="button"
+                            (click)="market.closePosition(pos.symbol)"
+                            class="text-[#FF453A] hover:text-white cursor-pointer"
+                          >
+                            Close
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="8" class="px-5 py-12 text-center font-sans text-xs text-[#6B7588]">
+                        No open positions. Place an order to deploy capital.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Orbital Exposure Visualizer (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col bg-[#0B0E14] p-5">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <h2 class="text-xs font-medium uppercase tracking-widest text-white">
+                  Exposure Resonance
+                </h2>
+                <p class="mt-0.5 text-[11px] text-[#768094]">Allocation vs. target balance</p>
+              </div>
+              <span class="font-mono-tabular text-[11px] text-[#FFD60A]">
+                {{ market.portfolioSummary().grossExposurePct | number: '1.0-0' }}%
+              </span>
+            </div>
+            <div class="flex-1">
+              <app-flux-radar [allocations]="market.portfolioSummary().sectorAllocations" />
+            </div>
+          </div>
+        </section>
+      }
+    </main>
+
+    <!-- Slide-Over Order Execution Ticket -->
+    <app-order-drawer
+      [open]="orderDrawerOpen()"
+      [initialSymbol]="orderDrawerSymbol()"
+      [initialLimitPrice]="orderDrawerLimitPrice()"
+      (closed)="closeOrderTicket()"
+    />
+  </div>
+}

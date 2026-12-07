@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #050507;
+  --color-slate-deep: #0B0E14;
+  --color-hairline: #1F242D;
+  --color-neon-crimson: #FF3B30;
+  --color-neon-orange: #FF8A00;
+  --color-neon-yellow: #FFD60A;
+  --color-signal-emerald: #00E676;
+  --color-signal-coral: #FF453A;
+  --color-signal-cyan: #38BDF8;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #050507;
+    color: #E6ECF5;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  * {
+    border-color: #1F242D;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom ultra-thin dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050507;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1F242D;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #333C4B;
+}
+
+/* Subtle caret blink for splash screen typing effect */
+@keyframes axonCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.axon-caret {
+  animation: axonCaretBlink 1.05s step-end infinite;
+}
+
+@keyframes axonFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.axon-fade-up {
+  animation: axonFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Glass panel surface */
+.axon-glass {
+  background: rgba(11, 14, 20, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .axon-caret,
+  .axon-fade-up {
+    animation: none;
+  }
+}

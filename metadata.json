@@ -1,0 +1,6 @@
+{
+  "name": "Axon.Terminal",
+  "description": "Futuristic dark-mode quantitative financial and analytics terminal with real-time glowing data visualizations and particle singularity interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
